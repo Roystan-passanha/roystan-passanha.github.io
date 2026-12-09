@@ -1,22 +1,50 @@
-import Aurora from './components/reactbits/Aurora';
-import BlurText from './components/reactbits/BlurText';
-import CountUp from './components/reactbits/CountUp';
-import FadeContent from './components/reactbits/FadeContent';
-import GradientText from './components/reactbits/GradientText';
-import SpotlightCard from './components/reactbits/SpotlightCard';
-import { education, experience, profile, projects, skills, stats } from './data';
+import { useEffect, useRef, useState } from 'react';
+import Scene from './Scene';
+import { education, experience, profile, projects, skills, stats, tools } from './data';
 
-const ACCENT = ['#3b82f6', '#22d3ee', '#6366f1'];
+/** Fades a block in the first time it scrolls into view. */
+function Reveal({ children, delay = 0, as: Tag = 'div', className = '' }) {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || !('IntersectionObserver' in window)) { setSeen(true); return undefined; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.12 });
+    io.observe(node);
+    return () => io.disconnect();
+  }, []);
+  return <Tag ref={ref} className={`reveal ${seen ? 'is-seen' : ''} ${className}`} style={{ transitionDelay: `${delay}s` }}>{children}</Tag>;
+}
 
-function Section({ id, eyebrow, title, children }) {
+/** Counts up to a number once it is on screen. */
+function Count({ to }) {
+  const ref = useRef(null);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { setN(to); return undefined; }
+    let frame;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const start = performance.now();
+      const tick = now => { const k = Math.min(1, (now - start) / 1200); setN(Math.round(to * (1 - (1 - k) ** 3))); if (k < 1) frame = requestAnimationFrame(tick); };
+      frame = requestAnimationFrame(tick);
+    }, { threshold: 0.4 });
+    io.observe(node);
+    return () => { io.disconnect(); cancelAnimationFrame(frame); };
+  }, [to]);
+  return <span ref={ref}>{n.toLocaleString('en-US')}</span>;
+}
+
+function Heading({ eyebrow, children, note }) {
   return (
-    <section id={id} className="section">
-      <FadeContent blur duration={0.8} threshold={0.15}>
-        <p className="eyebrow">{eyebrow}</p>
-        <h2>{title}</h2>
-      </FadeContent>
-      {children}
-    </section>
+    <Reveal className="heading">
+      <p className="eyebrow">{eyebrow}</p>
+      <h2>{children}</h2>
+      {note ? <p className="heading__note">{note}</p> : null}
+    </Reveal>
   );
 }
 
@@ -24,124 +52,135 @@ export default function App() {
   return (
     <>
       <header className="nav">
-        <a href="#top" className="nav__logo">RP</a>
-        <nav>
-          <a href="#work">Work</a>
+        <a href="#top" className="nav__logo" aria-label="Roystan Passanha, home">RP</a>
+        <nav aria-label="Sections">
+          <a href="#tools">Tools</a>
+          <a href="#work">Analysis</a>
           <a href="#experience">Experience</a>
           <a href="#skills">Skills</a>
-          <a href="#contact" className="nav__cta">Contact</a>
         </nav>
+        <a href="#contact" className="pillbtn pillbtn--dark nav__cta">Contact</a>
       </header>
 
       <main id="top">
         <section className="hero">
-          <div className="hero__bg" aria-hidden="true">
-            <Aurora colorStops={ACCENT} amplitude={1.1} blend={0.55} speed={0.6} height={0.5} opacity={0.85} />
-          </div>
-          <div className="hero__content">
-            <p className="hero__meta">
-              <span className="dot" /> {profile.role} · {profile.location}
-            </p>
-            <h1>
-              <BlurText text={profile.name} animateBy="letters" delay={40} direction="bottom" trigger="load" />
+          <p className="hero__meta"><span className="dot" /> {profile.role} · {profile.location}</p>
+          <div className="hero__stage">
+            <h1 className="hero__word hero__word--left" aria-label="Slow spreadsheets in, working tools out.">
+              <span>Slow</span>
+              <span><em>spreadsheets</em></span>
+              <span>in.</span>
             </h1>
-            <p className="hero__headline">
-              <GradientText colors={['#93c5fd', '#67e8f9', '#a5b4fc']} animationSpeed={6}>
-                {profile.headline}
-              </GradientText>
-            </p>
-            <p className="hero__intro">{profile.intro}</p>
-            <div className="hero__actions">
-              <a className="btn btn--primary" href="#work">See my work</a>
-              <a className="btn" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
-              <a className="btn" href={`mailto:${profile.email}`}>Email me</a>
+            <div className="pill" aria-hidden="false">
+              <Scene />
             </div>
+            <p className="hero__word hero__word--right" aria-hidden="true">
+              <span>Working</span>
+              <span><em>tools</em></span>
+              <span>out.</span>
+            </p>
+          </div>
+          <p className="hero__intro">
+            I'm {profile.name}. I take manual work in Excel and turn it into tools and reports people can use without training. Five of them are live below, so you can try them before you read another word.
+          </p>
+          <div className="hero__actions">
+            <a className="pillbtn pillbtn--dark" href="#tools">Try the tools <span aria-hidden="true">↓</span></a>
+            <a className="pillbtn" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
+            <a className="pillbtn" href={`mailto:${profile.email}`}>Email me</a>
           </div>
         </section>
 
-        <section className="stats" aria-label="Highlights">
-          {stats.map(s => (
-            <div key={s.label} className="stat">
-              <span className="stat__value">
-                <CountUp to={s.value} duration={1.6} separator="," />
-                {s.suffix}
-              </span>
+        <section className="stats" aria-label="In numbers">
+          {stats.map((s, i) => (
+            <Reveal key={s.label} delay={i * 0.06} className="stat">
+              <span className="stat__value"><Count to={s.value} />{s.suffix}</span>
               <span className="stat__label">{s.label}</span>
-            </div>
+            </Reveal>
           ))}
         </section>
 
-        <Section id="work" eyebrow="Selected work" title="Projects with real code behind them">
+        <section id="tools" className="section">
+          <Heading eyebrow="Open and try" note="Each one runs in your browser. Nothing to install, no sign-up, and the demo data is made up.">Tools you can use <em>right now</em></Heading>
+          <div className="tools">
+            {tools.map((t, i) => (
+              <Reveal key={t.slug} as="article" className={`tool ${i === 0 ? 'tool--wide' : ''}`} delay={(i % 2) * 0.08}>
+                <a className="tool__shot" href={t.url} target="_blank" rel="noreferrer" aria-label={`Open ${t.title}`}>
+                  <img src={t.shot} alt={`${t.title} screenshot`} loading="lazy" width="1280" height="800" />
+                </a>
+                <div className="tool__body">
+                  <p className="chip">{t.kind}</p>
+                  <h3>{t.title}</h3>
+                  <p>{t.summary}</p>
+                  <p className="tool__try">{t.try}</p>
+                  <div className="tool__links">
+                    <a className="pillbtn pillbtn--dark" href={t.url} target="_blank" rel="noreferrer">Open the live tool <span aria-hidden="true">↗</span></a>
+                    <a className="pillbtn" href={t.code} target="_blank" rel="noreferrer">Code</a>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        <section id="work" className="section">
+          <Heading eyebrow="Analysis and automation">Projects with <em>numbers</em> behind them</Heading>
           <div className="grid">
             {projects.map((p, i) => (
-              <FadeContent key={p.repo} delay={i * 0.08} duration={0.7} threshold={0.1}>
-                <SpotlightCard className="card" spotlightColor="#3b82f6" intensity={0.18}>
-                  <p className="card__tag">{p.tag}</p>
-                  <h3>{p.title}</h3>
-                  <p>{p.summary}</p>
-                  <p className="card__result">{p.result}</p>
-                  <a className="card__link" href={`${profile.github}/${p.repo}`} target="_blank" rel="noreferrer">
-                    View repository →
-                  </a>
-                </SpotlightCard>
-              </FadeContent>
+              <Reveal key={p.title} as="article" className="card" delay={(i % 2) * 0.08}>
+                <p className="chip">{p.tag}</p>
+                <h3>{p.title}</h3>
+                <p>{p.summary}</p>
+                <p className="card__result">{p.result}</p>
+                {p.repo ? <a className="card__link" href={`${profile.github}/${p.repo}`} target="_blank" rel="noreferrer">View the code <span aria-hidden="true">→</span></a> : <span className="card__link card__link--off">Private repository</span>}
+              </Reveal>
             ))}
           </div>
-        </Section>
+        </section>
 
-        <Section id="experience" eyebrow="Experience" title="Where I've worked">
+        <section id="experience" className="section">
+          <Heading eyebrow="Experience">Where I've <em>worked</em></Heading>
           <ol className="timeline">
             {experience.map(e => (
-              <li key={e.org + e.when}>
-                <FadeContent duration={0.6} threshold={0.2}>
-                  <p className="timeline__when">{e.when}</p>
-                  <h3>
-                    {e.title} <span>· {e.org}</span>
-                  </h3>
+              <Reveal as="li" key={e.org + e.when}>
+                <p className="timeline__when">{e.when}</p>
+                <div>
+                  <h3>{e.title} <span>· {e.org}</span></h3>
                   <p>{e.what}</p>
-                </FadeContent>
-              </li>
+                </div>
+              </Reveal>
             ))}
           </ol>
-        </Section>
+        </section>
 
-        <Section id="skills" eyebrow="Toolkit" title="Skills">
+        <section id="skills" className="section">
+          <Heading eyebrow="Toolkit">Skills</Heading>
           <div className="skills">
-            {skills.map(g => (
-              <div key={g.group} className="skills__group">
+            {skills.map((g, i) => (
+              <Reveal key={g.group} className="skills__group" delay={i * 0.05}>
                 <h3>{g.group}</h3>
-                <ul>
-                  {g.items.map(item => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
+                <ul>{g.items.map(item => <li key={item} className="chip">{item}</li>)}</ul>
+              </Reveal>
             ))}
           </div>
-          <div className="education">
+          <Reveal className="education">
             <h3>Education</h3>
-            <ul>
-              {education.map(e => (
-                <li key={e}>{e}</li>
-              ))}
-            </ul>
-          </div>
-        </Section>
+            <ul>{education.map(e => <li key={e}>{e}</li>)}</ul>
+          </Reveal>
+        </section>
 
         <section id="contact" className="contact">
-          <FadeContent blur duration={0.8}>
-            <h2>Let's talk data.</h2>
-            <p>I'm based in Dubai. Email is the fastest way to reach me.</p>
-            <a className="btn btn--primary btn--lg" href={`mailto:${profile.email}`}>{profile.email}</a>
-          </FadeContent>
+          <Reveal className="contact__pill">
+            <p className="eyebrow">Contact</p>
+            <h2>Have a slow process? <em>Send it over.</em></h2>
+            <p>I'm in Dubai. Email is the fastest way to reach me.</p>
+            <a className="pillbtn pillbtn--light pillbtn--lg" href={`mailto:${profile.email}`}>{profile.email}</a>
+          </Reveal>
         </section>
       </main>
 
       <footer className="footer">
         <span>© {new Date().getFullYear()} {profile.name}</span>
-        <span>
-          Built with React and <a href="https://reactbits.dev" target="_blank" rel="noreferrer">React Bits</a>
-        </span>
+        <a href={profile.github} target="_blank" rel="noreferrer">github.com/Roystan-passanha</a>
       </footer>
     </>
   );

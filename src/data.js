@@ -5,25 +5,72 @@ export const profile = {
   email: 'roystanpassanha96@gmail.com',
   github: 'https://github.com/Roystan-passanha',
   headline: 'I build the tools that make reporting fast and data you can trust.',
+  site: 'https://roystan-passanha.github.io',
   intro:
     'Data analyst with 3+ years in operations and marketing operations. I work in SQL, Python, Power BI and Excel, and I like turning a slow manual process into a script that runs in minutes.'
 };
 
 export const stats = [
   { value: 3, suffix: '+', label: 'years in data and operations' },
-  { value: 67, suffix: '%', label: 'less time per DET after I automated it (60 to 20 min)' },
-  { value: 25, suffix: '', label: 'campaign emails a week delivered in marketing ops' },
+  { value: 5, suffix: '', label: 'working tools you can open and try on this page' },
+  { value: 67, suffix: '%', label: 'less time per campaign file after I automated it (60 to 20 min)' },
   { value: 600, suffix: '', label: 'pallet deliveries a month tracked across 4 regions' }
 ];
+
+const live = slug => `https://roystan-passanha.github.io/${slug}/`;
+
+// Tools anyone can open and try in a browser. Demo data in all of them is made up.
+export const tools = [
+  {
+    title: 'Maintenance Co-ordinator',
+    slug: 'maintenance-coordinator',
+    kind: 'Operations',
+    summary:
+      'For a maintenance company. A customer message becomes a numbered job. The agent quotes and books it on a calendar, the service person updates it from a phone, and payment is chased until it is in.',
+    try: 'Sign in with the demo PINs on the first page.'
+  },
+  {
+    title: 'Tallyboard',
+    slug: 'tallyboard',
+    kind: 'Dashboards',
+    summary:
+      'Upload an Excel or CSV file and get a dashboard in seconds. It cleans the data, suggests charts and writes what stands out in plain sentences. The file never leaves your computer.',
+    try: 'Press "Try sample data".'
+  },
+  {
+    title: 'Data Cleaner',
+    slug: 'data-cleaner',
+    kind: 'Data quality',
+    summary:
+      'Fixes messy spreadsheets: mixed date formats, numbers stored as text, spelling variants, duplicates and empty rows. Download the result as Excel or CSV.',
+    try: 'Press "Try a messy sample".'
+  },
+  {
+    title: 'Live Sales Board',
+    slug: 'live-sales-board',
+    kind: 'Live reporting',
+    summary:
+      'A sales screen for a shop or office wall. It reads a Google Sheet and refreshes by itself, with targets, best sellers and the busiest hours.',
+    try: 'It opens on demo data.'
+  },
+  {
+    title: 'Team Hub',
+    slug: 'team-hub',
+    kind: 'Team tracking',
+    summary:
+      'One page that shows a team every project, action, weekly update and handover, and what needs attention today.',
+    try: 'It opens on a sample workspace.'
+  }
+].map(t => ({ ...t, url: live(t.slug), code: `https://github.com/Roystan-passanha/${t.slug}`, shot: `/shots/${t.slug}.jpg` }));
 
 export const projects = [
   {
     title: 'DET Automation Tool',
-    repo: 'DET-Automation-Tool',
+    repo: '',
     tag: 'Python · openpyxl · PySide6',
     summary:
-      'Builds Salesforce Marketing Cloud import files from two Excel sheets. Validates every row against configurable rules before writing anything.',
-    result: 'Cut DET creation from about 60 to 20 minutes per campaign.'
+      'Builds Salesforce Marketing Cloud import files from two Excel sheets. Validates every row against configurable rules before writing anything. Built at work, so the code is private.',
+    result: 'Cut the job from about 60 to 20 minutes per campaign.'
   },
   {
     title: 'HR Data Quality Tool',
@@ -81,6 +128,7 @@ export const experience = [
 export const skills = [
   { group: 'Analysis', items: ['SQL', 'Python', 'pandas', 'Excel (advanced)', 'Power BI', 'DAX'] },
   { group: 'Automation', items: ['ETL pipelines', 'openpyxl', 'Streamlit', 'PySide6', 'GitHub Actions'] },
+  { group: 'Web tools', items: ['JavaScript', 'HTML and CSS', 'Automated tests', 'Google Sheets as a data source'] },
   { group: 'Marketing ops', items: ['Salesforce Marketing Cloud', 'Data extensions', 'HTML email', 'Campaign QA'] },
   { group: 'Reporting', items: ['MIS reporting', 'KPI dashboards', 'Data validation', 'Process documentation'] }
 ];
