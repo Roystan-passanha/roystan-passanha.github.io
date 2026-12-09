@@ -49,10 +49,22 @@ function Heading({ eyebrow, children, note }) {
 }
 
 export default function App() {
+  // How far the page has scrolled through the first screen, 0 to 1. The big name fades out with it
+  // and the name in the top bar fades in, so the name is always on screen somewhere.
+  useEffect(() => {
+    let frame = 0;
+    const set = () => { frame = 0; document.documentElement.style.setProperty('--s', Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.85))).toFixed(3)); };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(set); };
+    set();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(frame); };
+  }, []);
+
   return (
     <>
       <header className="nav">
-        <a href="#top" className="nav__logo" aria-label="Roystan Passanha, home">RP</a>
+        <a href="#top" className="nav__logo" aria-label="Roystan Passanha, home"><span className="nav__rp">RP</span><span className="nav__name" aria-hidden="true">{profile.name}</span></a>
         <nav aria-label="Sections">
           <a href="#tools">Tools</a>
           <a href="#work">Analysis</a>
@@ -65,12 +77,15 @@ export default function App() {
       <main id="top">
         <section className="hero">
           <p className="hero__meta"><span className="dot" /> {profile.role} · {profile.location}</p>
+          <h1 className="hero__name">
+            <span>Roystan</span> <span>Passanha</span>
+          </h1>
           <div className="hero__stage">
-            <h1 className="hero__word hero__word--left" aria-label="Slow spreadsheets in, working tools out.">
+            <p className="hero__word hero__word--left" aria-label="Slow spreadsheets in, working tools out.">
               <span>Slow</span>
               <span><em>spreadsheets</em></span>
               <span>in.</span>
-            </h1>
+            </p>
             <div className="pill" aria-hidden="false">
               <Scene />
             </div>
@@ -81,7 +96,7 @@ export default function App() {
             </p>
           </div>
           <p className="hero__intro">
-            I'm {profile.name}. I take manual work in Excel and turn it into tools and reports people can use without training. Five of them are live below, so you can try them before you read another word.
+            I take manual work in Excel and turn it into tools and reports people can use without training. Five of them are live below, so you can try them before you read another word.
           </p>
           <div className="hero__actions">
             <a className="pillbtn pillbtn--dark" href="#tools">Try the tools <span aria-hidden="true">↓</span></a>
